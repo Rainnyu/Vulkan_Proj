@@ -7,12 +7,13 @@
 #include <limits>
 
 void day1();
+void day2();
 
 int main()
 {
     try
     {
-        day1();
+        day2();
     }
     catch(...)
     {
@@ -89,5 +90,56 @@ void day1()
     }
 
     std::cout << "smallest 3 multiplied:" << smallestMul << "\nlargest 3 multiplied:" << largestMul << std::endl;
+    return;
+}
+
+void day2()
+{
+    std::fstream fs("day2.txt");
+
+    if(!fs.is_open())
+    {
+        std::cerr << "Error: unable to open file" << std::endl;
+        throw;
+    }
+
+    int count{};
+    char c;
+    char lastC = 'r';
+    // r o y g b v
+    std::map<char, int> valMap;
+    valMap['r'] = 0;
+    valMap['o'] = 1;
+    valMap['y'] = 2;
+    valMap['g'] = 3;
+    valMap['b'] = 4;
+    valMap['v'] = 5;
+    int countMap[6]{};
+
+    while(fs.get(c))
+    {
+        int dist = valMap[c] - valMap[lastC];
+        ++countMap[valMap[c]];
+        lastC = c;
+        if(dist < 1)
+            dist += 6;
+        count += dist;
+    }
+    fs.close();
+
+    int maxDist{countMap[0] * 6};
+    int lostDist{1};
+    for(int i{5}; i > 0; --i)
+    {
+        if(countMap[i] != 0)
+        {
+            maxDist -= lostDist;
+            lostDist = 0;
+            maxDist += countMap[i] * 6;
+        }
+        lostDist += 1;
+    }
+
+    std::cout << "Total steps: " << count << ", Max Steps: " << maxDist << std::endl;
     return;
 }
