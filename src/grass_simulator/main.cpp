@@ -5,15 +5,17 @@
 #include <string>
 #include <fstream>
 #include <limits>
+#include <cstdarg>
 
 void day1();
 void day2();
+void day3();
 
 int main()
 {
     try
     {
-        day2();
+        day3();
     }
     catch(...)
     {
@@ -142,4 +144,91 @@ void day2()
 
     std::cout << "Total steps: " << count << ", Max Steps: " << maxDist << std::endl;
     return;
+}
+
+void day3()
+{
+    std::fstream fs("day3.txt");
+
+    if(!fs.is_open())
+    {
+        std::cerr << "Error: unable to open file" << std::endl;
+        throw;
+    }
+    std::vector<std::vector<bool>> walls;
+    std::vector<std::vector<size_t>> wallPos;
+    
+    std::string line{};
+    while(std::getline(fs, line))
+    {
+        walls.push_back(std::vector<bool>{});
+        wallPos.push_back(std::vector<size_t>{});
+        size_t yCount{walls.size() - 1};
+        for(auto& ch : line)
+        {
+            bool isWall = (ch == '#');
+            if(isWall)
+                wallPos[yCount].push_back(walls[yCount].size());
+            walls[yCount].push_back(isWall);
+        }
+    }
+    fs.close();
+
+    auto printWall = [](int c, ...){
+        va_list args;
+        va_start(args, c);
+        for(int i{}; i < c; ++i)
+        {
+            size_t x = va_arg(args, size_t);
+            size_t y = va_arg(args, size_t);
+            std::printf("Pos %i: {%llu, %llu}\n", i, x, y); 
+        }
+        va_end(args);
+    };
+
+    size_t yDim = walls.size(), xDim = walls[0].size();
+
+    size_t count{};
+    for(size_t y{}; y < yDim; ++y)
+    {
+        for(size_t i{}; i < wallPos[y].size(); ++i)
+        {
+            size_t left = wallPos[y][i];
+            // Same Y Pos
+//            for(size_t i2{i + 1}; i2 < wallPos[y].size(); ++i2)
+//            {
+//                size_t right = wallPos[y][i2];
+//                size_t xDist = right - left;
+//                if(y + xDist < yDim
+//                    && walls[y + xDist][left]
+//                    && walls[y + xDist][right])
+//                    {
+//
+//                        ++count;
+//                    }
+//            }
+            // How far the top left is away from wall = how much can rotate by
+            for(size_t y2{y + 1}; y2 < yDim && y2 - y < left + 1; ++y2)
+            {
+                size_t yDist = y2 - y;
+                for(size_t i2{}; i2 < wallPos[y2].size(); ++i2)
+                {
+                    size_t right = wallPos[y2][i2];
+                    if(right < left) // Invalid Right point
+                        continue;
+                    size_t xDist = right - left;
+                    // Opposite to first point
+                    if(y2 + xDist < yDim 
+                        && walls[y + xDist][left - yDist]
+                        && walls[y2 + xDist][right - yDist])
+                        {
+                            printWall(4, left, y, right, y2, left - yDist, y + xDist, right - yDist, y2 + xDist);
+                            ++count;
+                        }
+                }
+            }
+        }
+    }
+
+    std::cout << "Total Squares:" << count << std::endl; 
 }
