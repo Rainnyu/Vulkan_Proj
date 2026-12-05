@@ -10,12 +10,21 @@
 void day1();
 void day2();
 void day3();
+void day4(); // <- Progress
+void day5();
+void day6();
+void day7();
+void day8();
+void day9();
+void day10();
+void day11();
+void day12();
 
 int main()
 {
     try
     {
-        day3();
+        day4();
     }
     catch(...)
     {
@@ -231,4 +240,93 @@ void day3()
     }
 
     std::cout << "Total Squares:" << count << std::endl; 
+}
+
+void day4()
+{
+    std::fstream fs("day4.txt");
+
+    if(!fs.is_open())
+    {
+        std::cerr << "Error: unable to open file" << std::endl;
+        throw;
+    }
+    std::vector<std::string> barcodes;
+    barcodes.push_back("");
+    std::string line{};
+    while(std::getline(fs, line))
+    {
+        //barcodes.push_back(line);
+        barcodes[0].append(line);
+    }
+    fs.close();
+
+    size_t total_instr{};
+    for(auto line : barcodes)
+    {
+        // roygbv -> q
+        std::string substr = "q";
+        for(size_t i{}; i < line.size();)
+        {
+            if(line.at(i) == '?')
+            {
+                ++i;
+                continue;
+            }
+            size_t substrPos = i % substr.size();
+            if(substr[substrPos] == 'q')
+                substr[substrPos] = line.at(i);
+            else if(substr[substrPos] != line.at(i))
+            {
+                size_t len = substr.size() + 1;
+                substr = std::string(len, 'q');
+                i = 0;
+                continue;
+            }
+            ++i;
+        }
+        total_instr += substr.size();
+        std::cout << "Instructions Count: " << substr.size() << std::endl;
+    }
+    std::cout << "Total Instructions Count: " << total_instr << std::endl;
+}
+
+void day5()
+{
+
+}
+
+void day6()
+{
+
+}
+
+void day7()
+{
+
+}
+
+void day8()
+{
+
+}
+
+void day9()
+{
+
+}
+
+void day10()
+{
+
+}
+
+void day11()
+{
+
+}
+
+void day12()
+{
+
 }
