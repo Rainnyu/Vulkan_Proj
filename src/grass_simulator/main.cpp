@@ -6,6 +6,7 @@
 #include <fstream>
 #include <limits>
 #include <cstdarg>
+#include <sstream>
 
 void day1();
 void day2();
@@ -24,7 +25,7 @@ int main()
 {
     try
     {
-        day4();
+        day5();
     }
     catch(...)
     {
@@ -293,7 +294,149 @@ void day4()
 
 void day5()
 {
+    std::fstream fs("day5.txt");
 
+    if(!fs.is_open())
+    {
+        std::cerr << "Error: unable to open file" << std::endl;
+        throw;
+    }
+    class op{
+        public:
+        op(std::string s)
+        {
+            s = s.substr(1, s.size() - 2);
+            if(s == "bksp")
+                behaviour = 'b';
+            else if(s == "oct")
+                behaviour = 'o';
+            else if(s[0] == '/')
+            {
+                behaviour = 'd';
+                val = stoi(s.substr(1));
+            }
+            else if(s[0] == '*')
+            {
+                behaviour = 'm';
+                val = stoi(s.substr(1));
+            }
+            else if(s.find("->") != std::string::npos)
+            {
+                behaviour = 'r';
+                val = stoi(s.substr(0, s.find("->")));
+                val2 = stoi(s.substr(s.find("->") + 2));
+            }
+            else
+            {
+                behaviour = 'a';
+                val = stoi(s);
+            }
+        }
+        int operator()(int in) const
+        {
+            int out{};
+            switch(behaviour)
+            {
+                case 'b':
+                    out = in / 10;
+                break;
+                case 'o':
+                {
+                    int pow = 1;
+                    while(in > 0)
+                    {
+                        int v = in % 8;
+                        in /= 8;
+                        out += v * pow;
+                        pow *= 10;
+                    }
+                }
+                break;
+                case 'd':
+                    out = in / val;
+                break;
+                case 'm':
+                    out = in * val;
+                break;
+                case 'a':
+                    out = in * 10 + val;
+                break;
+                case 'r':
+                {
+                    int pow = 1;
+                    if(in == 0 && val == 0)
+                        out = val2;
+                    while(in > 0)
+                    {
+                        int v = in % 10;
+                        in /= 10;
+                        if(v == val)
+                            out += val2 * pow;
+                        else
+                            out += v * pow;
+                        pow *= 10;
+                    }
+                }
+                break;
+            }
+            return out;
+        }
+        private:
+        int val{};
+        int val2{};
+        char behaviour{};
+    };
+
+    std::vector<op> ops;
+
+    std::string line{};
+    while(std::getline(fs, line))
+    {
+        std::stringstream ss(line);
+        std::string word;
+
+        while (ss >> word)
+        {
+            ops.push_back(op{word});
+        }
+    }
+    fs.close();
+
+    std::map<int, int> dp; // value & steps
+    std::queue<std::pair<int, int>> queue;
+    dp[0] = 0;
+    queue.emplace(0, 0);
+
+    while(!queue.empty())
+    {
+        int val = queue.front().first;
+        int steps = queue.front().second + 1;
+        queue.pop();
+        //if(steps > 3)
+        //    continue;
+        for(const auto& o : ops)
+        {
+            int newVal = o(val);
+            if(newVal / 10000 > 0)
+                continue;
+            if(dp.find(newVal) == dp.end())
+            {
+                dp[newVal] = steps;
+                queue.emplace(newVal, steps);
+            }
+            if(dp[newVal] > steps)
+            {
+                dp[newVal] = steps;
+                queue.emplace(newVal, steps);
+            }
+        }
+    }
+        
+
+    int sumDP{};
+    for(auto i: dp)
+        sumDP += i.first;
+    std::cout << "Number of operations: " << dp.size() << " Sum: " << sumDP << std::endl;
 }
 
 void day6()
